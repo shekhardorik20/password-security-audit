@@ -1,50 +1,48 @@
 
-# Password Strength and Cracking Audit
+## check_password.sh
 
-A hands-on security project testing password strength using real tools: strength scoring, offline cracking simulation, and breach database checks — all performed safely on isolated test accounts in a Kali Linux VM.
+A Bash script that automates the manual password-checking steps from this audit into one command.
 
-## Test Accounts
+### What it does
 
-| User | Password | Type |
-|---|---|---|
-| testuser1 | `123456` | Known common password |
-| testuser2 | `Rahul@123` | "Looks complex" pattern |
-| testuser4 | `IpNSS8eCOu8KEwm4` | Randomly generated (16 chars) |
+Runs three checks on a password you provide:
+1. **cracklib-check** - checks if the password is based on a dictionary word or common pattern
+2. **pwscore** - gives the password a numeric strength score (0-100)
+3. **Have I Been Pwned check** - hashes the password with SHA-1, sends only the first 5 characters (k-anonymity), and checks if the password has appeared in a known data breach
 
-## Step 1: Strength Scoring (cracklib-check / pwscore)
+### Requirements
 
-| Password | cracklib-check | pwscore |
-|---|---|---|
-| `summer2024` | Failed — dictionary word | 0 |
-| `Rahul@123` | Failed — dictionary word | 0 |
-| `IpNSS8eCOu8KEwm4` | OK | 100 |
+```bash
+sudo apt install libpwquality-tools cracklib-runtime
+```
 
-**Finding:** Adding numbers/symbols to a common word (like `Rahul@123`) does not make it strong — both scoring tools immediately flagged it.
+### Usage
 
-## Step 2: Cracking with John the Ripper
+```bash
+chmod +x check_password.sh
+./check_password.sh <your_password>
+```
 
-Ran against a 100,000-word common password list (from rockyou.txt).
+Example:
+```bash
+./check_password.sh 123456
+```
 
-| Password | Cracked? | Time |
-|---|---|---|
-| `123456` | Yes | ~18 minutes |
-| `Rahul@123` | No (survived this wordlist) | - |
-| `IpNSS8eCOu8KEwm4` | No | - |
+### Example Output
 
-**Finding:** Even the weakest password took real time to crack because Kali uses yescrypt hashing, which is deliberately slow - showing why strong hashing algorithms matter, separate from password strength itself.
+```
+Checking password: 123456
 
-## Step 3: Have I Been Pwned Check
+---- cracklib-check ----
+123456: it is too simplistic/systematic
 
-Checked using k-anonymity range queries (only the first 5 characters of the password's hash are ever sent - the real password/hash never leaves the local machine).
+---- pwscore ----
+Password quality check failed
 
-| Password | Found in Breach Data? |
-|---|---|
-| `IpNSS8eCOu8KEwm4` | Not found |
+---- Have I Been Pwned ----
+FOUND in a breach: 1E4C9B93F3F0682250B6CF8331B7EE68FD8:23981298
+```
 
-## Recommended Password Policy (NIST 800-63B based)
+### Why this script exists
 
-See policy.md for full recommendations.
-
-## Conclusion
-
-This audit shows that password "complexity" (capital letters, symbols, numbers) does not guarantee strength - length and randomness matter more. Common patterns, even when modified, are caught instantly by scoring tools and cracking software. Truly random, sufficiently long passwords remain both uncracked and absent from breach databases.
+Earlier in this project, these three checks were run manually, one command at a time (`echo | cracklib-check`, `echo | pwscore`, then manually hashing and curling HIBP). This script combines all three into a single reusable command, so any password can be checked with one line instead of six.
