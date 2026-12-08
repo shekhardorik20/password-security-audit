@@ -1,48 +1,54 @@
+cat > README.md << 'EOF'
+# Password Strength and Cracking Audit
+
+A hands-on security project testing password strength using real tools: strength scoring, offline cracking simulation, breach database checks, and two automation scripts - all performed safely on isolated test accounts in a Kali Linux VM.
+
+## Test Accounts
+
+| User | Password | Type |
+|---|---|---|
+| testuser1 | 123456 | Known common password |
+| testuser2 | Rahul@123 | Looks complex pattern |
+| testuser4 | IpNSS8eCOu8KEwm4 | Randomly generated 16 chars |
+
+## Step 1: Strength Scoring
+
+Password summer2024 failed cracklib-check and pwscore (dictionary word).
+Password Rahul@123 failed cracklib-check and pwscore (dictionary word).
+Password IpNSS8eCOu8KEwm4 passed cracklib-check and scored 100 on pwscore.
+
+Finding: Adding numbers or symbols to a common word does not make it strong.
+
+## Step 2: Cracking with John the Ripper
+
+Password 123456 was cracked in about 18 minutes.
+Password Rahul@123 was not cracked.
+Password IpNSS8eCOu8KEwm4 was not cracked.
+
+Finding: Even the weakest password took real time to crack because Kali uses yescrypt hashing, which is deliberately slow.
+
+## Step 3: Have I Been Pwned Check
+
+Password IpNSS8eCOu8KEwm4 was not found in any known breach.
 
 ## check_password.sh
 
-A Bash script that automates the manual password-checking steps from this audit into one command.
+A Bash script that automates cracklib-check, pwscore, and HIBP checking into one command.
 
-### What it does
+Requirements: sudo apt install libpwquality-tools cracklib-runtime
 
-Runs three checks on a password you provide:
-1. **cracklib-check** - checks if the password is based on a dictionary word or common pattern
-2. **pwscore** - gives the password a numeric strength score (0-100)
-3. **Have I Been Pwned check** - hashes the password with SHA-1, sends only the first 5 characters (k-anonymity), and checks if the password has appeared in a known data breach
+Usage: chmod +x check_password.sh then ./check_password.sh yourpassword
 
-### Requirements
+## check_password.py
 
-```bash
-sudo apt install libpwquality-tools cracklib-runtime
-```
+A Python script that checks length, character variety, a common password list, and Have I Been Pwned, then prints a weak or strong verdict.
 
-### Usage
+Usage: python3 check_password.py
 
-```bash
-chmod +x check_password.sh
-./check_password.sh <your_password>
-```
+## Password Policy
 
-Example:
-```bash
-./check_password.sh 123456
-```
+See policy.md for full NIST 800-63B based recommendations.
 
-### Example Output
+## Conclusion
 
-```
-Checking password: 123456
-
----- cracklib-check ----
-123456: it is too simplistic/systematic
-
----- pwscore ----
-Password quality check failed
-
----- Have I Been Pwned ----
-FOUND in a breach: 1E4C9B93F3F0682250B6CF8331B7EE68FD8:23981298
-```
-
-### Why this script exists
-
-Earlier in this project, these three checks were run manually, one command at a time (`echo | cracklib-check`, `echo | pwscore`, then manually hashing and curling HIBP). This script combines all three into a single reusable command, so any password can be checked with one line instead of six.
+This audit shows that password complexity alone does not guarantee strength. Length and randomness matter more. The accompanying scripts automate these findings into reusable tools.
