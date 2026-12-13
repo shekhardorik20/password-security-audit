@@ -69,3 +69,6 @@ Have I Been Pwned check - no match found for strong password
 
 ![Python script running](screenshots/5%20image.png)
 check_password.py script running and producing a verdict
+
+![Test users created](screenshots/1%20image.png)
+Test user accounts created on the system
