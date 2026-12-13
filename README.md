@@ -52,3 +52,20 @@ See policy.md for full NIST 800-63B based recommendations.
 ## Conclusion
 
 This audit shows that password complexity alone does not guarantee strength. Length and randomness matter more. The accompanying scripts automate these findings into reusable tools.
+
+## Screenshots
+
+![Test users created](screenshots/1%20image.png)
+Test user accounts created on the system (testuser1-4)
+
+![Strength scoring results](screenshots/2%20image.png)
+cracklib-check and pwscore comparison - weak passwords failed, strong password scored 100
+
+![John the Ripper crack result](screenshots/3%20image.png)
+123456 cracked by John the Ripper in ~18 minutes
+
+![HIBP check](screenshots/4%20image.png)
+Have I Been Pwned check - no match found for strong password
+
+![Python script running](screenshots/5%20image.png)
+check_password.py script running and producing a verdict
